@@ -1,0 +1,111 @@
+@startuml Food Delivery Service ER Diagram
+
+skinparam linetype ortho
+skinparam roundcorner 10
+skinparam classAttributeIconSize 0
+
+' Сущность: Пользователи
+entity "users" as users {
+  **id : SERIAL <<PK>>**
+  --
+  name : VARCHAR(100) NOT NULL
+  phone : VARCHAR(20) UNIQUE NOT NULL
+  email : VARCHAR(100) UNIQUE
+  address : TEXT NOT NULL
+  created_at : TIMESTAMP NOT NULL
+}
+
+' Сущность: Рестораны
+entity "restaurants" as restaurants {
+  **id : SERIAL <<PK>>**
+  --
+  name : VARCHAR(150) NOT NULL
+  address : TEXT NOT NULL
+  phone : VARCHAR(20)
+  rating : DECIMAL(3,2)
+  created_at : TIMESTAMP NOT NULL
+}
+
+' Сущность: Блюда
+entity "dishes" as dishes {
+  **id : SERIAL <<PK>>**
+  --
+  name : VARCHAR(150) NOT NULL
+  description : TEXT
+  price : DECIMAL(10,2) NOT NULL
+  is_available : BOOLEAN NOT NULL
+  created_at : TIMESTAMP NOT NULL
+  restaurant_id : INT NOT NULL <<FK>>
+}
+
+' Сущность: Курьеры
+entity "couriers" as couriers {
+  **id : SERIAL <<PK>>**
+  --
+  name : VARCHAR(100) NOT NULL
+  phone : VARCHAR(20) UNIQUE NOT NULL
+  is_active : BOOLEAN NOT NULL
+  created_at : TIMESTAMP NOT NULL
+}
+
+' Сущность: Заказы
+entity "orders" as orders {
+  **id : SERIAL <<PK>>**
+  --
+  status : VARCHAR(20) NOT NULL
+  total_price : DECIMAL(10,2) NOT NULL
+  delivery_address : TEXT NOT NULL
+  created_at : TIMESTAMP NOT NULL
+  updated_at : TIMESTAMP NOT NULL
+  user_id : INT NOT NULL <<FK>>
+  courier_id : INT <<FK>>
+}
+
+' Сущность: Позиции заказа
+entity "order_items" as order_items {
+  **id : SERIAL <<PK>>**
+  --
+  quantity : INT NOT NULL
+  price : DECIMAL(10,2) NOT NULL
+  order_id : INT NOT NULL <<FK>>
+  dish_id : INT NOT NULL <<FK>>
+}
+
+' Связи между сущностями
+users ||--o{ orders : "делает"
+couriers ||--o{ orders : "доставляет"
+orders ||--o{ order_items : "содержит"
+dishes ||--o{ order_items : "включает"
+restaurants ||--o{ dishes : "предлагает"
+
+note right of users
+  Клиенты сервиса,
+  заказывающие еду
+end note
+
+note right of restaurants
+  Рестораны, предоставляющие
+  блюда для заказа
+end note
+
+note right of dishes
+  Блюда из меню ресторанов
+  с ценами и описаниями
+end note
+
+note right of couriers
+  Курьеры, доставляющие
+  заказы клиентам
+end note
+
+note right of orders
+  Заказы с отслеживанием
+  статуса доставки
+end note
+
+note right of order_items
+  Позиции заказа
+  (связь М:М между orders и dishes)
+end note
+
+@enduml
